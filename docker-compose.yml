@@ -1,0 +1,24 @@
+services:
+  authc:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: authc-service
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "${BIND_IP:-192.168.200.42}:${PORT:-4001}:4001"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4001/healthz >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "5"
+    security_opt:
+      - no-new-privileges:true
